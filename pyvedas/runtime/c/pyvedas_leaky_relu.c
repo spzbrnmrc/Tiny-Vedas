@@ -15,7 +15,8 @@ void pyvedas_leaky_relu(const int32_t *x, int32_t *out, size_t n) {
 #if defined(__riscv_vector)
     size_t i = 0;
     while (i < n) {
-        size_t vl = __riscv_vsetvl_e32m1(n - i);
+        size_t rem = n - i;
+        size_t vl = __riscv_vsetvl_e32m1(rem > 16 ? 16 : rem);
         vint32m1_t vx = __riscv_vle32_v_i32m1(x + i, vl);
         vint32m1_t vzero = __riscv_vmv_v_x_i32m1(0, vl);
         vint32m1_t vpos = __riscv_vmax_vv_i32m1(vx, vzero, vl);
